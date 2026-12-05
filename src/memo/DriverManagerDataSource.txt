@@ -1,0 +1,16 @@
+DataSource vs DriverManagerDataSource
+-> DriverManager를 통해 매번 신규로 커넥션을 획득하는 방식을 쓰다가, HikariCP 커넥션 풀로 커넥션 획득 방법을 변경하게 되면 의존관계 변경으로 인해 
+애플리케이션 코드에 변경이 일어나는 문제가 있다. 
+이 문제를 해결하기 위하여 【자바 표준】에서 DataSource라는 커넥션 획득 인터페이스를 만들었다. 그래서 HicakriCP 구현체는 이 DataSource 인터페이스에만 의존하면 되고 
+나중에 DBCP2 같은 다른 커넥션 획득 기술로 변경을 하여도 애플리케이션 코드 변경은 없다. 
+
+그러나 하나 문제가 있다. 바로 DriverManager는 DataSource 인터페이스의 구현체가 아니라는 점이다. 
+그래서 DriverManager로 커넥션을 획득하다가 HikariCP 커넥션 풀로 커넥션 획득 기술을 변경해도 필연적으로 애플리케이션 코드에 변경이 일어난다.
+-> 즉, 자바 표준의 DataSource 인터페이스만으로는 애플리케이션 코드 변경 문제를 해결할 수가 없다. 
+그래서 탄생한 것이 바로 【스프링】이 DriverManagerDataSource을 제공한다. 
+DataSource 인터페이스를 상속받아서 DriverManager 기능의 구현체를 만들어 놓은 것이다. 
+이미지 파일를 보면 알겠지만 스프링이 제공하는 DriverManagerDataSource로 인해 이제 커넥션 획득 기술에 그 어떤 변경이 일어나도 애플리케이션 코드 변경은 발생하지 않는다. 
+
+ 
+
+
