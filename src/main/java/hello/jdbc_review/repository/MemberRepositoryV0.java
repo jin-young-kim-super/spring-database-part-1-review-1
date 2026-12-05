@@ -63,6 +63,51 @@ public class MemberRepositoryV0 {
         }
     }
 
+    public void update(String memberId, int money) throws SQLException {
+
+        String sql = "update member set money=? where member_id=?";
+
+        Connection connection = null;
+        PreparedStatement pstmt = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = getConnection();
+            pstmt = connection.prepareStatement(sql);
+            pstmt.setInt(1,money);
+            pstmt.setString(2,memberId);
+            int affected_rows = pstmt.executeUpdate();
+            log.info("affetec_rows={}",affected_rows);
+        } catch (SQLException e) {
+            log.error("db error",e);
+            throw e;
+        }finally {
+            close(connection,pstmt,resultSet);
+        }
+    }
+
+    public void delete(String memberId) throws SQLException {
+
+        Connection connection = null;
+        PreparedStatement pstmt = null;
+        ResultSet resultSet = null;
+
+        try {
+            String sql = "delete from member where member_id=?";
+            connection = getConnection();
+            pstmt = connection.prepareStatement(sql);
+            pstmt.setString(1,memberId);
+            pstmt.executeUpdate();
+
+        }catch (SQLException e) {
+            log.error("db error",e);
+            throw e;
+        }finally {
+            close(connection,pstmt,resultSet);
+        }
+    }
+
+
 
     private  Connection getConnection() throws SQLException {
         return DBConnectionUtil.getConnection();
