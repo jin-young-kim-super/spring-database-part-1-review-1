@@ -11,6 +11,17 @@ DataSource vs DriverManagerDataSource
 DataSource 인터페이스를 상속받아서 DriverManager 기능의 구현체를 만들어 놓은 것이다. 
 이미지 파일를 보면 알겠지만 스프링이 제공하는 DriverManagerDataSource로 인해 이제 커넥션 획득 기술에 그 어떤 변경이 일어나도 애플리케이션 코드 변경은 발생하지 않는다. 
 
- 
+정리 : DataSource 인터페이스가 필요한 이유는 커넥션 획득 기술을 추상화하기 위함이다.
 
+DataSource 장점
+・커넥션 획득 기술 변경 시 코드 변경x
+・설정과 사용의 분리 : 설정 정보 변경 시, 코드 변경 최소화
+ex) DriverManager(자바 제공) 사용 예시
+Connection connection1 = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+Connection connection2 = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+위 코드에서는 커넥션 획득 기능 사용하는 getConnection() 부분에 DB 설정 정보도 항상 매번 새로 넣어 줘야 한다.
+만약 설정 정보가 바뀌면 해당 코드를 사용하고 있는 모든 곳에 변경이 일어 난다.
+그러나 DataSource 사용 코드를 보면 알겠지만 getConnection()에 파라미터가 하나도 없다.
+즉, DataSource를 사용하면 딱 1곳에서만 설정 정보를 입력하고 그 나머지 곳에서는 그냥 getConnection()을 통해 사용만 하면 된다.
+이게 바로 DataSource 인터페이스의 장점인 설정과 사용의 분리이다.
 
