@@ -7,6 +7,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
+import java.util.NoSuchElementException;
 
 
 @Repository
@@ -33,6 +34,35 @@ public class MemberRepositoryV0 {
             close(connection,pstmt,null);
         }
     }
+
+    public Member findById(String memberId) throws SQLException {
+
+        String sql = "select * from member where member_id = ?";
+        Connection connection = null;
+        PreparedStatement pstmt = null;
+        ResultSet resultSet = null;
+
+        try {
+            connection = getConnection();
+            pstmt = connection.prepareStatement(sql);
+            pstmt.setString(1,memberId);
+            resultSet = pstmt.executeQuery();
+            if(resultSet.next()) {
+                Member member = new Member();
+                member.setMemberId(resultSet.getString("member_id"));
+                member.setMoney(resultSet.getInt("money"));
+                return member;
+            } else {
+                throw new NoSuchElementException("member not found");
+            }
+        }catch (SQLException e) {
+            log.error("db error",e);
+            throw e;
+        } finally {
+            close(connection,pstmt,resultSet);
+        }
+    }
+
 
     private  Connection getConnection() throws SQLException {
         return DBConnectionUtil.getConnection();
