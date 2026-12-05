@@ -1,0 +1,29 @@
+@Test
+void dataSourceConnectionPool() throws SQLException {
+    // [설정 부분]
+    // 커넥션 풀(HikariCP) 사용 - 스프링은 JDBC 라이브러리 등록 시 자동으로 HikariCP 구현체를 등록
+    HikariDataSource hikariDataSource = new HikariDataSource();
+    hikariDataSource.setJdbcUrl(URL);
+    hikariDataSource.setUsername(USERNAME);
+    hikariDataSource.setPassword(PASSWORD);
+    hikariDataSource.setMaximumPoolSize(10);
+    hikariDataSource.setPoolName("MyPool");
+
+    userDataSource(hikariDataSource);
+    Thread.sleep(1000);
+}
+
+여기서 Thread.sleep(1000)을 해서 쓰레드 대기를 시키는 이유가 뭘까?
+DataSource를 통해서 커넥션 획득을 하는 작업은 TCP/IP 작업 등 굉장히 무거운 작업이다. 
+그래서 애플리케이션을 빌드 후 최초 실행 시, 대규모 서버의 경우 이 커넥션 획득 작업 때문에 매우 느리게 애플리케이션이 최초 실행을 하기 위하여
+별도의 쓰레드로 커넥션 생성 작업을 한다. 
+
+쓰레드 흐름
+Thread1 : dataSourceConnectionPool메서드 실행
+Thread2 : HikariCP 커넥션 풀의 커넥션 생성
+-> 근데 Thread1은 메서드 내부에 결과적으로 실행되는 테스트 코드가 전혀 없기 때문에 금방 종료된다. 
+그래서 커넥션 생성이 완료되기 훨씬 이전에 종료되니깐 터미널 로그에 HikariCP 커넥션 획득 로그가 보이지 않게 된다. 
+(테스트 코드 실행 쓰레드는 Thread1이기 때문에 Thread1이 종료되면 사실상 테스트 코드는 끝났다고 판단하여 더 이상의 로그를 출력하지 않는다. 그래서 커넥션 생성 로그를 보고 싶다면
+Thread1에 sleep을 걸어 줘야 한다.) 
+
+ 
