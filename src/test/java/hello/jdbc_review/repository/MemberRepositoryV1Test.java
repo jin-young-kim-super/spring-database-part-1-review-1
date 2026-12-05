@@ -1,5 +1,6 @@
 package hello.jdbc_review.repository;
 
+import com.zaxxer.hikari.HikariDataSource;
 import hello.jdbc_review.connection.ConnectionConst;
 import hello.jdbc_review.domain.Member;
 import lombok.extern.slf4j.Slf4j;
@@ -21,14 +22,17 @@ class MemberRepositoryV1Test {
 
     @BeforeEach
     void beforeEach() {
-        // DriverManagerDataSource 구현체를 사용
-        // -> 커넥션 풀이 아닌 매번 신규 커넥션 생성을 한다.
-        DriverManagerDataSource dataSource = new DriverManagerDataSource(URL, USERNAME, PASSWORD);
+        // HikariDataSource 구현체를 사용
+        // -> 별도의 쓰레드로 아래 커넥션 생성!!!
+        HikariDataSource dataSource = new HikariDataSource();
+        dataSource.setJdbcUrl(URL);
+        dataSource.setUsername(USERNAME);
+        dataSource.setPassword(PASSWORD);
         memberRepository = new MemberRepositoryV1(dataSource);
     }
 
     @Test
-    void crud() throws SQLException {
+    void crud() throws SQLException, InterruptedException {
         // 회원 등록
         Member member = new Member("memberV10",10000);
         memberRepository.save(member);
@@ -48,6 +52,6 @@ class MemberRepositoryV1Test {
         Assertions.assertThatThrownBy(
                 () -> memberRepository.findById(member.getMemberId()))
                 .isInstanceOf(NoSuchElementException.class);
-
+        Thread.sleep(1000);
     }
 }
