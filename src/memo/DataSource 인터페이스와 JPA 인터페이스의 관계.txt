@@ -1,0 +1,50 @@
+첨부한 이미지 파일들을 보자! 
+난 보자마자 아래와 같은 질문이 들었다. 
+
+Q.어? DataSource [인터페이스]는 커넥션 획득 추상화 인터페이스인데, JPA로 기술 변경이 돼도 DataSource 인터페이스로 커넥션 획득해서 똑같은 트랜잭션 코드를 그대로 사용하면 되니깐
+JPA로 변경돼도 서비스 계층의 코드 변화는 없지 않나?
+
+A. 결론부터 말하면 JPA는 JPA [인터페이스]라는 것이다. 즉 DataSource는 JDBC의 인터페이스, JPA는 JDBC와는 다른 인터페이스라는 점이다. 
+그래서 JPA로 기술이 변경하게 되면 더이상 애초에 서비스 계층에서 DataSource 인터페이스를 사용하지 않고, JPA 인터페이스가 제공하는 기능으로 트랜잭션 코드를 변경해야 한다. 
+(아래 JPA 인터페이스의 트랜잭션 코드 참조)
+그럼 JPA는 DataSource로 커넥션 획득을 안 하나? 이런 생각을 할 지 모르겠지만, 내부적으로는 DataSource로 커넥션을 획득한다. 
+단, JPA는 JDBC와 달리 개발자가 직접 커넥션을 획득해서 DB에 접근하는 기술이 아니다. JPA는 EntityManager를 통해서 DB와 소통을 하는데 EntityManager 내부에서 자동으로 DataSource
+인터페이스를 통해서 커넥션을 자동 획득을 해준다.
+(순수 JDBC는 개발자가 Connection을 직접 획득하고 직접 닫아 줘야 한다. 즉 커넥션의 생명주기를 개발자가 다 관리해줘야 한다)
+
+
+순수 JDBC 트랜잭션 코드 예시
+public void accountTransfer(String fromId, String toId, int money) throws SQLException {
+ Connection con = dataSource.getConnection();
+ try {
+    con.setAutoCommit(false); //트랜잭션 시작
+    
+   //비즈니스 로직
+    bizLogic(con, fromId, toId, money);
+    con.commit(); //성공시 커밋
+ } catch (Exception e) {
+    con.rollback(); //실패시 롤백
+    throw new IllegalStateException(e);
+ } finally {
+    release(con);
+  }
+}
+
+
+JPA 트랜잭션 코드 예시
+public static void main(String[] args) {
+ //엔티티 매니저 팩토리 생성
+ EntityManagerFactory emf = Persistence.createEntityManagerFactory("jpabook");
+ EntityManager em = emf.createEntityManager(); //엔티티 매니저 생성
+ EntityTransaction tx = em.getTransaction(); //트랜잭션 기능 획득
+ try {
+    tx.begin(); //트랜잭션 시작
+    logic(em); //비즈니스 로직
+    tx.commit();//트랜잭션 커밋
+ } catch (Exception e) {
+    tx.rollback(); //트랜잭션 롤백
+ } finally {
+    em.close(); //엔티티 매니저 종료
+ }
+    emf.close(); //엔티티 매니저 팩토리 종료
+}
