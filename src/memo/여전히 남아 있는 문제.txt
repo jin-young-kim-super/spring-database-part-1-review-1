@@ -1,0 +1,20 @@
+우리는 트랜잭션 매니저와 트랜잭션 동기화 매니저를 사용하여 기존 문제점이였던, 트랜잭션 커넥션 동기화 문제와 DB 기술 변경 시 발생하는 트랜잭션 코드 변경의 문제를 해결하게 되었다. 
+그러나 하나의 문제점이 남아 있다. 아래에도 예시 코드를 적어 놨지만, 만약 다른 서비스 계층에서 트랜잭션 사용 시 아래와 같은 코드를 또 똑같이 적어 줘야 한다. 
+try-catch, transactionManager.commit, ransactionManager.rollback등등!! 
+잘 생각해보면 다른 서비스에서 트랜잭션을 사용하더라도 결국 다른 것은 비지니스 로직 밖에 없다. 
+
+그래서 어떤 서비스 계층에서 트랜잭션을 사용해도 코드 반복 문제를 해결하고, 비지니스 로직만 남겨 줄 수 있도록 템플릿 콜백 디자인 패턴을 스프링과 함꼐 적용하면
+위 문제를 해결할 수가 있다(템플릿 콜백 패턴은 고급편에서 자세히 다룬다)
+
+
+[트랜잭션 사용 코드 예시]
+//트랜잭션 시작
+TransactionStatus status = transactionManager.getTransaction(newDefaultTransactionDefinition());
+try {
+   //비즈니스 로직
+   bizLogic(fromId, toId, money);
+   transactionManager.commit(status); //성공시 커밋
+} catch (Exception e) {
+   transactionManager.rollback(status); //실패시 롤백
+   throw new IllegalStateException(e);
+}

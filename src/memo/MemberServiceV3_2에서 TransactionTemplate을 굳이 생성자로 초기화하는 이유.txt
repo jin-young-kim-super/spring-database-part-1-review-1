@@ -1,0 +1,23 @@
+public class MemberServiceV3_2 {
+
+    private final MemberRepositoryV3 memberRepository;
+    private final TransactionTemplate transactionTemplate;
+
+    // 생성자를 통해서 트랜잭션 매니저를 주입 받아, 트랜잭션 템플릿에 주입!(메모 참조)
+    public MemberServiceV3_2(PlatformTransactionManager transactionManager, MemberRepositoryV3 memberRepository) {
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.memberRepository = memberRepository;
+    }
+}
+
+결론 : TransactionTemplate은 인터페이스가 아니라 클래스이기 때문에 DI로 주입 받기기 어려우므로, 유연성이 떨어진다. 
+-> DI로 의존 관계를 주입할 떄는 여러 구현체를 허용할 수 이게 보통 인터페이스로 주입을 받아 준다. 그래야 의존 관계 변경 시 클라이언트의 코드 변경의 최소화되기 떄문이다.
+그러나 TransactionTemplate은 인터페이스가 아니라 이미 구현체(클래스)이다. 
+고로, DI로 의존 관계를 주입받을 이유가 없다! 왜냐하면 인터페이스가 아니기 떄문에 주입되는 다른 구현체(클래스)라는 것이 있을 수가 없기 때문이다. 
+그래서 생성자를 통해서 직접 주입 받는 것이 관례라고 한다. 
+
+그래서, 관례상 생성자를 통해서 먼저 인터페이스인 PlatformTransactionManager의 구현체를 DI로 주입을 받아서, 그 구현체를 TreansactionTemplate 생성자의 매개변수로 넣는 방식을 
+선택한다고 한다. 
+
+
+
