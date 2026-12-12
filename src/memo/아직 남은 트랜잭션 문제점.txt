@@ -25,11 +25,23 @@ SQLExcpetion은 JDBC 예외이지 JPA 예외가 아니기 때문에 throws SQLEx
 (참고로, 이전 학습에서도 언급을 했지만 JPA의 예외는 대부분이 언체크 예외(런타임 예외)이다)
 ex)
 public interface MemberRepositoryEx {
- Member save(Member member) throws SQLException;
- Member findById(String memberId) throws SQLException;
- void update(String memberId, int money) throws SQLException;
- void delete(String memberId) throws SQLException;
+     Member save(Member member) throws SQLException;
+     Member findById(String memberId) throws SQLException;
+     void update(String memberId, int money) throws SQLException;
+     void delete(String memberId) throws SQLException;
 }
 
 그래서 인터페이스는 절대로 체크 예외를 선언하게 두면 안 되고, 그렇게 하기 위해서는
 레포지토리 계층에서는 반드시 체크 예외를 언체크 예외(런타임 예외)로 변환하는 과정이 필요하다.
+
+
+드디어 저번 시간에 레포지토리 계층의 체크 예외를 런타임 예외(MyDbException)으로 변환함으로써
+서비스 계층을 순수 자바 코드로 완성할 수가 있었다.
+
+그러나 한 가지 문제점이 있다.
+현재 레포지토리의 모든 체크 예외를 MyDbException 런타임 예외로 변환하며 throws하고 있다.
+그래서 레포지토리 예외 발생 시, 어떤 오류로 인한 에러인지 구분할 수가 없기 때문에 개발자가 특정 오류에 대해서
+복구를 시도하고 싶을 때 대처가 안 된다
+(ex. SQL문법 오류인지, DB 락 문제인지, PK 중복 문제 인지 구분 불가...)
+
+이때 각 데이터베이스마다 오류 코드(errorCode)를 반환하는 데 그 오류 코드를 바탕으로 오류의 종류를 구분할 수가 있다.
