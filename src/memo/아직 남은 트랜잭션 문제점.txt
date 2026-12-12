@@ -30,3 +30,6 @@ public interface MemberRepositoryEx {
  void update(String memberId, int money) throws SQLException;
  void delete(String memberId) throws SQLException;
 }
+
+그래서 인터페이스는 절대로 체크 예외를 선언하게 두면 안 되고, 그렇게 하기 위해서는
+레포지토리 계층에서는 반드시 체크 예외를 언체크 예외(런타임 예외)로 변환하는 과정이 필요하다.
