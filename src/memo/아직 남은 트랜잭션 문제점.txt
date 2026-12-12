@@ -1,0 +1,32 @@
+이전 시간까지 아래의 트랜잭션 문제들을 해결해왔다. 
+1. 트랜잭션 코드 반복 적용 문제
+-> @Transactional, 즉 템플릿 콜백 패턴을 사용
+
+2. 트랜잭션 커넥션의 파라미터 전달을 통한 동기화
+-> 트랜잭션 동기화 매니저를 통한 커넥션 보관!
+
+3. 트랜잭션 코드의 유지보수성
+-> 트랜잭션 매니저를 통한 트랜잭션 관련 코드(try-catch, commit, rollback 등)의 추상화!
+
+그러나 한 가지 해결되지 않은 것이 있다. 바로 예외 누수 문제이다.
+
+현재 SQLExcpetion이란 체크 예외가 서비스 계층에 여전히 남아 있다. 만약 JDBC에서 JPA로 기술 변경 시 SQLException을 변경해줘야 하는 문제 등이 아직 있다. 
+-> 제일 먼저 떠오르는 방법은 레포지토리 계층에서 SQLException 체크 예외를 언체크 예외(런타임 예외)로 변환을 하면 서비스 계층에 더 이상 throws SQLException을 명시 않아도 되므로, 
+예외 누수 문제가 해결이 된다. 
+
+Q. 이번 시간에 MemberRepository 인터페이스를 도입을 한 건데, 왜 여태까지 인터페이스를 도입하지 않았을까?
+애초부터 인터페이스를 만들면 되지 않을까?
+
+A. 이전까지의 레포지토리 구현체는 JDBC 기술을 사용했기 때문에 SQLExcpetion 예외를 레포지토리 계층에
+throws해야 했다. 그런데 이 구현체가 만약 인터페이스의 구현체로 만들려고 하면 반드시 인터페이스에【먼저】throws SQLException이 선언이 돼 있어야 한다.
+그 순간 그 인터페이스는 SQLException 체크 예외를 사용하지 않는 JpaRepository 구현체에서도 SQLException 예외를 throws 해줘야 하는데
+SQLExcpetion은 JDBC 예외이지 JPA 예외가 아니기 때문에 throws SQLException을 할 수가 없다.
+만약 구현체를 JPA로 바꾸려면 인터페이스를 아예 새로 만들어야 한다.
+(참고로, 이전 학습에서도 언급을 했지만 JPA의 예외는 대부분이 언체크 예외(런타임 예외)이다)
+ex)
+public interface MemberRepositoryEx {
+ Member save(Member member) throws SQLException;
+ Member findById(String memberId) throws SQLException;
+ void update(String memberId, int money) throws SQLException;
+ void delete(String memberId) throws SQLException;
+}
