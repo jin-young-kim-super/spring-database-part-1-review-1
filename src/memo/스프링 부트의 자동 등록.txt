@@ -1,0 +1,11 @@
+스프링 부트를 사용하면 개발자가 【수동】으로 스프링 빈 등록 설정을 하지 않으면, 기본적으로는 아래(정확히는 구현체)를 스프링 빈에 【자동】 등록을 한다. 
+・ DataSource : HikaiCP 구현체를 디폴트로 등록
+-> 이때, application.properties의 DB 설정 정보를 바탕으로 등록
+
+・ PlatformTransactionManager(트랜잭션 매니저) : JDBC 사용의 경우, DriverManagerTransactionManager 구현체를, JPA 사용의 경우 JpaTransactionaManager 구현체를 등록한다. 
+-> 외부 라이브러리에 등록된 모든 구현체를 뒤져서, HikariCP 커넥션 풀을 기반으로한 PlatTransactionManager 구현체를 등록(JDBC의 경우, DriverManagerTransactionManager 구현체 등록)
+
+・ 트랜잭션 동기화 매니저 : 트랜잭션 동기화 매니저는 인터페이스가 아닌 클래스이고 스프링 부트가 컨테이너에 자동 등록을 한다.(그래서 트랜잭션 매니저를 개발자가 수동으로 빈 등록 하지 않음에 주의) 
+-> DataSource 인터페이스에 자동 등록된 DataSource 구현체(HikariCP)를 내부적으로 가지며, 개발자는 DataSourceUtils를 통해서 트랜잭션 동기화 매니저에 접근을 한다
+
+※수동 설정을 하는 경우, 스프링 부트는 자동 등록 자체를 실행하지 않는다.
