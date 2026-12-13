@@ -1,0 +1,19 @@
+저번 시간에 데이터베이스의 h2 DB의 에러 코드를 이용하여 서비스 계층에서 중복 키 발생 시 복구 시도를 해보았다. 
+그래서 개발자가 예외 발생 시 서비스 계층에서 대처를 할 수가 있었다. 
+
+그러나 남은 문제가 있다. 
+데이터베이스마다 에러 코드가 전부 다 다르다는 것이다. 
+만약 h2에서 MySql로 DB를 변경하면 MySQL의 에러코드에 맞춰서 또 코드를 변경해야 한다. 
+이러한 문제를 스프링은 예외 추상화를 통해 해결해 준다.
+
+
+첨부한 이미지를 보면 알겠지만, 스프링이 제공하는 DataAccessException은 크게 NonTransientDataAccessException과
+TransientDataAccessException으로 나뉘며 아래의 특징이 있다.
+
+TransientDataAccessException
+-> SQL문을 재시도하면 성공할 가능성이 있는 예외(ex. 쿼리 타임아웃, 롹)! 이런 오류들은 시간이 지나서 데이터 베이스 상태가 좋아지거나
+DB 락이 반환되면 성공한다.
+
+NonTransientDataAccessException
+-> SQL문을 재시도해도 성공할 가능성이 없다.
+ex) SQL 문법 오류, 데이터베이스 제약 조건 위반 등
