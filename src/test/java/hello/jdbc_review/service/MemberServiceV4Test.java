@@ -1,10 +1,7 @@
 package hello.jdbc_review.service;
 
 import hello.jdbc_review.domain.Member;
-import hello.jdbc_review.repository.MemberRepository;
-import hello.jdbc_review.repository.MemberRepositoryV3;
-import hello.jdbc_review.repository.MemberRepositoryV4_1;
-import hello.jdbc_review.repository.MemberRepositoryV4_2;
+import hello.jdbc_review.repository.*;
 import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
@@ -54,7 +51,7 @@ class MemberServiceV4Test {
 
         @Bean
         MemberRepository memberRepositoryV4_2() {
-            return new MemberRepositoryV4_2(dataSource);
+            return new MemberRepositoryV5(dataSource);
         }
 
         @Bean
